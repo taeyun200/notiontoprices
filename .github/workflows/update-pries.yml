@@ -36,4 +36,4 @@ jobs:
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
           NOTION_TOKEN:   ${{ secrets.NOTION_TOKEN }}
           NOTION_DB_ID:   ${{ secrets.NOTION_DB_ID }}   # 선택(비워두면 스크립트 기본값 사용)
-        run: python update_notion_prices.py
+        run: python .github/workflows/update_notion_prices.py
