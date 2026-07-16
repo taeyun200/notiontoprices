@@ -1,0 +1,39 @@
+name: Update Notion Prices
+ 
+# ── 실행 시점 ─────────────────────────────────────────────
+on:
+  schedule:
+    # cron은 UTC 기준. '*/30 * * * *' = 매시 0분·30분(=30분 간격).
+    #    주기를 바꾸려면 아래 한 줄만 수정:
+    #      매 1시간: '0 * * * *'
+    #      매 2시간: '0 */2 * * *'
+    - cron: '*/30 * * * *'
+  workflow_dispatch:   # 저장소 Actions 탭에서 '수동 실행' 버튼
+ 
+# 이전 실행이 안 끝났으면 겹치지 않게 취소
+concurrency:
+  group: update-notion-prices
+  cancel-in-progress: true
+ 
+jobs:
+  update:
+    runs-on: ubuntu-latest   # 리눅스(무료 분 차감 1배)
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+ 
+      - name: 파이썬 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+ 
+      - name: 패키지 설치
+        run: pip install requests
+ 
+      - name: 현재가 갱신 실행
+        env:
+          KIS_APP_KEY:    ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          NOTION_TOKEN:   ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_ID:   ${{ secrets.NOTION_DB_ID }}   # 선택(비워두면 스크립트 기본값 사용)
+        run: python update_notion_prices.py
